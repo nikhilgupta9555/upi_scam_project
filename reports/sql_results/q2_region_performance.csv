@@ -1,0 +1,9 @@
+region_id,region_name,zone,tier,total_txns,total_amount_inr,issue_txns,failure_rate_pct,failed_value_inr,fraud_exposure_inr,fraud_rate_pct
+REG08,Patna & Ranchi,East,Tier 3,717,1943854.13,115,16.04,321357.34,177585.33,2.09
+REG05,Pune & Nashik,West,Tier 2,1196,2816673.75,154,12.88,291672.99,103071.16,2.51
+REG06,Lucknow & Kanpur,North,Tier 2,1143,2702244.82,144,12.6,326232.01,82154.16,2.62
+REG03,Delhi NCR,North,Tier 1,1997,5008020.86,209,10.47,632003.26,237077.23,2.45
+REG07,Kolkata Metro,East,Tier 1,1073,2584369.69,111,10.34,271095.9,56812.22,2.24
+REG02,Bengaluru Urban,South,Tier 1,2029,4732093.89,207,10.2,413143.89,173153.1,2.76
+REG04,Hyderabad Metro,South,Tier 1,1568,3543461.11,156,9.95,368746.96,151486.07,2.17
+REG01,Mumbai Metro,West,Tier 1,2277,5563363.55,209,9.18,452302.58,415952.16,3.6

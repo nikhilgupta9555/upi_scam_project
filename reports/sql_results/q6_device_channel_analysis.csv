@@ -1,0 +1,7 @@
+device_id,device_type,os_family,app_channel,total_txns,failure_rate_pct,timeout_rate_pct,fraud_rate_pct,avg_response_time_ms
+DEV05,Mobile Browser,Android/iOS,Web Collect Request,1095,16.53,5.48,3.29,2349.0
+DEV04,Desktop Browser,Windows/macOS,Web Collect Request,949,13.49,4.64,4.64,2171.0
+DEV06,Feature/Lite Phone,UPI Lite/123PAY,Lite Wallet,606,11.06,3.63,1.82,2044.0
+DEV03,Android Phone,Android,Merchant Intent App,1697,10.61,3.42,1.94,1990.0
+DEV01,Android Phone,Android,Native UPI App,5056,10.36,3.62,2.47,2001.0
+DEV02,iPhone,iOS,Native UPI App,2597,8.66,3.12,2.73,1898.0

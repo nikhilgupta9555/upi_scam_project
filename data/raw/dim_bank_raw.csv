@@ -1,0 +1,18 @@
+bank_id,bank_name,bank_type,upi_handle
+BNK01,HDFC Bank,Private,@okhdfcbank
+BNK02,ICICI Bank,Private,@okicici
+BNK03,Axis Bank,Private,@okaxis
+BNK04,  state bank of india,Public,@oksbi
+BNK05,Punjab National Bank,Public,@okpnb
+BNK06,Bank of Baroda,Public,@okbob
+BNK07,Kotak Mahindra Bank,Private,@okkotak
+BNK08,Paytm Payments Bank,payments ,@paytm
+BNK09,Canara Bank,Public,@cnrb
+BNK10,Union Bank of India,Public,@uboi
+BNK11,Indian Bank,Public,@indianbk
+BNK12,IndusInd Bank,Private,@indus
+BNK13,Yes Bank,PRIVATE,@ybl
+BNK14,Federal Bank,Private,@fbl
+BNK15,Airtel Payments Bank,Payments,@airtel
+BNK16,au small finance bank ,Small Finance,@aubank
+BNK01,HDFC Bank,Private,@okhdfcbank

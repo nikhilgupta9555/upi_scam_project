@@ -1,0 +1,13 @@
+amount_tier,time_slot,bank_type,total_txns,failure_rate_pct,fraud_rate_pct,combined_risk_pct
+Micro (< Rs.500),Late Night (00-05),Public,85,18.82,4.71,22.35
+"Low (Rs.500-4,999)",Late Night (00-05),Public,116,12.07,9.48,20.69
+"Medium (Rs.5k-19,999)",Evening Peak (18-23),Public,153,15.03,5.88,20.26
+Micro (< Rs.500),Evening Peak (18-23),Payments,123,15.45,4.07,19.51
+Micro (< Rs.500),Evening Peak (18-23),Public,509,16.9,1.96,18.47
+Micro (< Rs.500),Morning (06-11),Public,465,16.34,2.37,18.06
+"Low (Rs.500-4,999)",Evening Peak (18-23),Public,796,15.2,2.39,17.46
+"Low (Rs.500-4,999)",Afternoon (12-17),Public,940,13.83,2.66,16.17
+"Low (Rs.500-4,999)",Morning (06-11),Public,756,13.62,2.12,15.48
+"Medium (Rs.5k-19,999)",Morning (06-11),Public,132,9.85,6.06,15.15
+"Medium (Rs.5k-19,999)",Afternoon (12-17),Public,188,11.7,3.19,14.89
+"Low (Rs.500-4,999)",Afternoon (12-17),Small Finance,70,12.86,2.86,14.29

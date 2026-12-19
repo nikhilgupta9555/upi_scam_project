@@ -1,0 +1,9 @@
+category_id,category_name,risk_tier,avg_ticket_band
+CAT01,Groceries,Low,Low
+CAT02,Food & Dining,Low,Low
+CAT03,Utilities & Bills,Low,Medium
+CAT04,e-commerce  ,Medium,Medium
+CAT05,Travel & Transport,Medium,High
+CAT06,Healthcare,Low,Medium
+CAT07,Electronics,High,High
+CAT08,Gaming & Digital Goods,HIGH,Medium

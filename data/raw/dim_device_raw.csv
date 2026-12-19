@@ -1,0 +1,7 @@
+device_id,device_type,os_family,app_channel
+DEV01,android phone ,Android,Native UPI App
+DEV02,iPhone,iOS,Native UPI App
+DEV03,Android Phone,Android,Merchant Intent App
+DEV04,Desktop Browser,Windows/macOS,Web Collect Request
+DEV05,Mobile Browser,Android/iOS,Web Collect Request
+DEV06,Feature/Lite Phone,UPI Lite/123PAY,Lite Wallet

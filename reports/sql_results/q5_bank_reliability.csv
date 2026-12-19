@@ -1,0 +1,17 @@
+bank_id,bank_name,bank_type,total_txns,issue_txns,failure_rate_pct,server_down_txns,timeout_txns,avg_response_time_ms
+BNK05,Punjab National Bank,Public,686,104,15.16,29,45,2302.0
+BNK09,Canara Bank,Public,589,89,15.11,24,35,2215.0
+BNK10,Union Bank of India,Public,604,90,14.9,24,38,2181.0
+BNK04,State Bank of India,Public,1688,249,14.75,75,94,2187.0
+BNK06,Bank of Baroda,Public,735,99,13.47,35,41,2219.0
+BNK11,Indian Bank,Public,512,55,10.74,16,24,1937.0
+BNK08,Paytm Payments Bank,Payments,571,61,10.68,12,24,2040.0
+BNK15,Airtel Payments Bank,Payments,377,37,9.81,6,16,1915.0
+BNK02,ICICI Bank,Private,1259,111,8.82,21,45,1920.0
+BNK16,AU Small Finance Bank,Small Finance,352,31,8.81,2,18,1993.0
+BNK13,Yes Bank,Private,592,52,8.78,12,26,1983.0
+BNK07,Kotak Mahindra Bank,Private,660,56,8.48,11,17,1780.0
+BNK01,HDFC Bank,Private,1581,132,8.35,23,51,1900.0
+BNK12,IndusInd Bank,Private,491,39,7.94,9,15,1877.0
+BNK03,Axis Bank,Private,949,75,7.9,15,37,1955.0
+BNK14,Federal Bank,Private,354,25,7.06,7,8,1817.0

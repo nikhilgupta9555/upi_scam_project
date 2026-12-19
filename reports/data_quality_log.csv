@@ -1,0 +1,24 @@
+issue,rule_applied,rows_affected,table_name
+Mixed date format (DD/MM/YYYY instead of YYYY-MM-DD),"Parse ISO dates with %Y-%m-%d and slash dates with %d/%m/%Y, then format as YYYY-MM-DD.",18,dim_date
+Duplicate region_id primary key rows,Drop duplicate region_id rows keeping the first valid record.,1,dim_region
+Inconsistent whitespace and letter casing in text columns,"Trim spaces, collapse repeated whitespace, and apply Title Case to region text fields.",3,dim_region
+Inconsistent whitespace and casing in category labels,"Trim whitespace and normalize category_name, risk_tier, and avg_ticket_band to Title Case.",2,dim_merchant_category
+Duplicate bank_id primary key rows,Drop duplicate bank_id rows keeping the first valid record.,1,dim_bank
+Inconsistent whitespace and casing in bank text fields,"Trim whitespace, standardize bank_name/bank_type to Title Case, and lowercase upi_handle.",4,dim_bank
+Inconsistent whitespace and casing in device_type,Trim whitespace and normalize device_type to Title Case.,1,dim_device
+Duplicate transaction_id primary keys,Drop exact duplicate transaction_id rows keeping the first occurrence (logged explicitly).,180,fact_transactions
+Inconsistent casing/whitespace/aliases in txn_type,"Trim, lowercase, and map txn_type values to canonical labels (P2M, P2P, BillPay, AutoPay).",190,fact_transactions
+Inconsistent casing/whitespace/alias in status,"Trim, uppercase status values, and map alias 'FAIL' to canonical 'FAILED'.",259,fact_transactions
+Inconsistent casing/whitespace/separators in failure_reason,"Trim whitespace, uppercase, and replace internal spaces with underscores in failure_reason.",150,fact_transactions
+"Invalid status tokens (UNKNOWN, ERR, N/A)","Infer status from failure_reason: 'SUCCESS' if NONE, otherwise 'FAILED'.",28,fact_transactions
+Missing or unrecognized failure_reason on failed/pending/timeout rows,Fill missing/unrecognized failure_reason on non-SUCCESS rows with 'TECHNICAL_DECLINE'.,44,fact_transactions
+Logical conflict: SUCCESS rows with non-NONE failure_reason,Reset failure_reason to 'NONE' for all rows whose status is 'SUCCESS'.,31,fact_transactions
+Missing region_id foreign key values,Impute missing region_id values with the modal region ('REG01') to preserve rows.,40,fact_transactions
+Negative amount_inr values,Convert negative transaction amounts to positive using absolute value (sign-entry fix).,32,fact_transactions
+Zero amount_inr values,Replace zero transaction amounts with the merchant category median amount.,18,fact_transactions
+Missing amount_inr values,Impute missing transaction amounts with the merchant category median amount.,85,fact_transactions
+Invalid txn_hour outside 0-23 range,Replace out-of-range txn_hour values with the modal hour for the matching txn_type.,22,fact_transactions
+Non-positive response_time_ms (<= 0),Replace non-positive response_time_ms with the median latency for the same status.,20,fact_transactions
+Missing response_time_ms values,Impute missing response_time_ms with the median latency for the same status.,65,fact_transactions
+Out-of-range fraud_risk_score (< 0 or > 100),"Clip out-of-range fraud_risk_score values to the valid [0, 100] interval.",40,fact_transactions
+Missing fraud_risk_score values,Impute missing fraud_risk_score with the median score for the matching is_fraud_flagged group.,55,fact_transactions

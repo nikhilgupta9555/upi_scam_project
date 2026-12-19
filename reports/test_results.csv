@@ -1,0 +1,11 @@
+test_id,test_name,status,details
+T01,No duplicate primary keys (all tables),PASS,0 duplicates across 6 tables
+T02,No missing required fields (all tables),PASS,0 null cells across all cleaned tables
+T03,Valid numeric value ranges,PASS,"amt<=0:0, score_oob:0, hour_oob:0, resp<=0:0, bad_flags:0"
+T04,Valid categories and status/reason consistency,PASS,"bad_status:0, bad_type:0, bad_reason:0, succ_conflict:0, fail_conflict:0"
+T05,Every fact row matches dimension rows (5 FKs),PASS,0 orphan rows across all 5 foreign keys
+T06,Python vs SQL transaction count matches,PASS,"Python=12,000 | SQL=12,000"
+T07,Python vs SQL total amount matches,PASS,"Python=Rs.28,894,081.80 | SQL=Rs.28,894,081.80"
+T08,Python vs SQL issue count & failed value match,PASS,"Issues: Py=1,305/SQL=1,305 | FailedVal: Py=Rs.3,076,554.93/SQL=Rs.3,076,554.93"
+T09,Python vs SQL fraud-flagged count matches,PASS,Python=320 | SQL=320
+T10,SQLite PRAGMA foreign_key_check,PASS,0 foreign-key violations

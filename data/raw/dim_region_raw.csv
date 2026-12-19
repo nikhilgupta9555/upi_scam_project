@@ -1,0 +1,10 @@
+region_id,region_name,state,zone,tier
+REG01,  mumbai metro ,Maharashtra,West,Tier 1
+REG02,Bengaluru Urban,Karnataka,South,Tier 1
+REG03,Delhi NCR,Delhi,north,Tier 1
+REG04,Hyderabad Metro,Telangana,South,Tier 1
+REG05,Pune & Nashik,Maharashtra,West,Tier 2
+REG06,Lucknow & Kanpur,Uttar Pradesh,North,tier 2 
+REG07,Kolkata Metro,West Bengal,East,Tier 1
+REG08,Patna & Ranchi,Bihar/Jharkhand,East,Tier 3
+REG02,Bengaluru Urban,Karnataka,South,Tier 1

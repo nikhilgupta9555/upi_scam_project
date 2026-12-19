@@ -1,0 +1,9 @@
+category_id,category_name,risk_tier,total_txns,total_amount_inr,avg_ticket_inr,fraud_flagged_txns,fraud_rate_pct,fraud_exposure_inr,avg_fraud_score
+CAT08,Gaming & Digital Goods,High,936,1598133.2,1707.41,75,8.01,134600.45,21.98
+CAT07,Electronics,High,956,12340495.62,12908.47,63,6.59,933341.41,20.96
+CAT05,Travel & Transport,Medium,1123,4350387.58,3873.9,36,3.21,114639.73,18.72
+CAT04,E-Commerce,Medium,1887,4356034.62,2308.44,55,2.91,121796.86,18.39
+CAT03,Utilities & Bills,Low,1701,2776813.68,1632.46,27,1.59,59561.81,17.56
+CAT06,Healthcare,Low,851,1575300.16,1851.12,11,1.29,13119.26,18.01
+CAT02,Food & Dining,Low,2155,780574.67,362.22,27,1.25,7455.18,17.27
+CAT01,Groceries,Low,2391,1116342.27,466.89,26,1.09,12776.73,17.22
