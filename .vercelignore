@@ -1,0 +1,21 @@
+# Keep Vercel serverless bundle minimal (keeps data/upi_analytics.db and reports/data_quality_log.csv)
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.git/
+.vscode/
+.idea/
+docs/
+notebooks/
+tests/
+src/
+frontend/
+app/
+data/raw/
+data/clean/
+reports/charts/
+reports/sql_results/
+reports/test_results.csv
+reports/kpis.json
+README.md

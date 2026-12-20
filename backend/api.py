@@ -3,8 +3,11 @@
 Run locally:
     uvicorn backend.api:app --reload --port 8000
 
+Deploy on Vercel:
+    Configured via pyproject.toml -> [tool.vercel] entrypoint = "backend.api:app"
+
 Interactive API docs:
-    http://127.0.0.1:8000/docs
+    /docs
 """
 
 from typing import Optional
@@ -33,6 +36,28 @@ def _split_csv_param(raw: Optional[str]) -> Optional[list[str]]:
         return None
     items = [x.strip() for x in raw.split(",") if x.strip()]
     return items or None
+
+
+@app.get("/")
+def root() -> dict:
+    return {
+        "name": "UPI Payment Failures & Fraud Risk Analytics API",
+        "status": "ok",
+        "docs": "/docs",
+        "endpoints": [
+            "/api/health",
+            "/api/filters",
+            "/api/kpis",
+            "/api/monthly-trend",
+            "/api/regions",
+            "/api/categories",
+            "/api/banks",
+            "/api/devices",
+            "/api/root-causes",
+            "/api/transactions?limit=50",
+            "/api/data-quality",
+        ],
+    }
 
 
 @app.get("/api/health")
@@ -79,7 +104,7 @@ def monthly_trend(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_monthly_trend(
+    return svc.get_monthly_trend(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -87,7 +112,6 @@ def monthly_trend(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/regions")
@@ -99,7 +123,7 @@ def regions_summary(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_region_summary(
+    return svc.get_region_summary(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -107,7 +131,6 @@ def regions_summary(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/categories")
@@ -119,7 +142,7 @@ def categories_summary(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_category_summary(
+    return svc.get_category_summary(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -127,7 +150,6 @@ def categories_summary(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/banks")
@@ -139,7 +161,7 @@ def banks_summary(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_bank_summary(
+    return svc.get_bank_summary(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -147,7 +169,6 @@ def banks_summary(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/devices")
@@ -159,7 +180,7 @@ def devices_summary(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_device_summary(
+    return svc.get_device_summary(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -167,7 +188,6 @@ def devices_summary(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/root-causes")
@@ -179,7 +199,7 @@ def root_causes(
     bank_types: Optional[str] = None,
     devices: Optional[str] = None,
 ) -> list[dict]:
-    df = svc.get_root_causes(
+    return svc.get_root_causes(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -187,7 +207,6 @@ def root_causes(
         bank_types=_split_csv_param(bank_types),
         devices=_split_csv_param(devices),
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/transactions")
@@ -200,7 +219,7 @@ def transactions(
     devices: Optional[str] = None,
     limit: int = Query(50, ge=1, le=500),
 ) -> list[dict]:
-    df = svc.get_sample_transactions(
+    return svc.get_sample_transactions(
         months=_split_csv_param(months),
         regions=_split_csv_param(regions),
         categories=_split_csv_param(categories),
@@ -209,9 +228,8 @@ def transactions(
         devices=_split_csv_param(devices),
         limit=limit,
     )
-    return df.to_dict(orient="records")
 
 
 @app.get("/api/data-quality")
 def data_quality() -> list[dict]:
-    return svc.get_data_quality_summary().to_dict(orient="records")
+    return svc.get_data_quality_summary()

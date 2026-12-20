@@ -1,0 +1,12 @@
+[project]
+name = "upi-analytics-backend"
+version = "1.0.0"
+description = "FastAPI backend for UPI Payment Failures & Fraud Risk Analytics (16 Indian banks)"
+requires-python = ">=3.10"
+dependencies = [
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+]
+
+[tool.vercel]
+entrypoint = "backend.api:app"

@@ -1,14 +1,17 @@
 """Backend data-access and analytics service backed by SQLite (data/upi_analytics.db).
 
-Provides reusable, parameterized query functions consumed by both:
+Uses only the Python standard library (sqlite3 + csv) so the FastAPI backend stays
+lightweight for serverless deployments such as Vercel.
+
+Consumed by:
   - backend/api.py        (FastAPI REST server)
   - frontend/dashboard.py (Streamlit UI in direct mode)
 """
 
+import csv
 from pathlib import Path
 import sqlite3
 from typing import Optional
-import pandas as pd
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "data" / "upi_analytics.db"
@@ -17,8 +20,15 @@ QUALITY_LOG_PATH = BASE_DIR / "reports" / "data_quality_log.csv"
 
 def _connect() -> sqlite3.Connection:
     conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON;")
     return conn
+
+
+def _query_records(sql: str, params: Optional[list] = None) -> list[dict]:
+    with _connect() as conn:
+        rows = conn.execute(sql, params or []).fetchall()
+    return [dict(row) for row in rows]
 
 
 def _build_where_clause(
@@ -107,7 +117,16 @@ def get_kpis(
     with _connect() as conn:
         row = conn.execute(sql, params).fetchone()
 
-    total_txns, total_val, succ_txns, issue_txns, failed_val, rec_cnt, fraud_cnt, fraud_val, avg_ms = row
+    total_txns = row["total_transactions"]
+    total_val = row["total_value_inr"]
+    succ_txns = row["success_transactions"]
+    issue_txns = row["issue_transactions"]
+    failed_val = row["failed_value_inr"]
+    rec_cnt = row["retry_recovery_count"]
+    fraud_cnt = row["fraud_flagged_count"]
+    fraud_val = row["fraud_exposure_inr"]
+    avg_ms = row["avg_response_time_ms"]
+
     fail_rate = round(100.0 * issue_txns / total_txns, 2) if total_txns else 0.0
     fraud_rate = round(100.0 * fraud_cnt / total_txns, 2) if total_txns else 0.0
     succ_rate = round(100.0 * succ_txns / total_txns, 2) if total_txns else 0.0
@@ -137,7 +156,7 @@ def get_monthly_trend(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     sql = f"""
         SELECT
@@ -152,8 +171,7 @@ def get_monthly_trend(
         GROUP BY d.year_month
         ORDER BY d.year_month
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_region_summary(
@@ -163,7 +181,7 @@ def get_region_summary(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     sql = f"""
         SELECT
@@ -180,8 +198,7 @@ def get_region_summary(
         GROUP BY r.region_name, r.zone, r.tier
         ORDER BY failure_rate_pct DESC
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_category_summary(
@@ -191,7 +208,7 @@ def get_category_summary(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     sql = f"""
         SELECT
@@ -208,8 +225,7 @@ def get_category_summary(
         GROUP BY c.category_name, c.risk_tier
         ORDER BY fraud_rate_pct DESC, total_value_inr DESC
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_bank_summary(
@@ -219,7 +235,7 @@ def get_bank_summary(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     sql = f"""
         SELECT
@@ -240,8 +256,7 @@ def get_bank_summary(
         GROUP BY b.bank_id, b.bank_name, b.bank_type, b.upi_handle
         ORDER BY failure_rate_pct DESC
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_device_summary(
@@ -251,7 +266,7 @@ def get_device_summary(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     sql = f"""
         SELECT
@@ -268,8 +283,7 @@ def get_device_summary(
         GROUP BY dv.device_type, dv.os_family, dv.app_channel
         ORDER BY failure_rate_pct DESC
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_root_causes(
@@ -279,7 +293,7 @@ def get_root_causes(
     banks: Optional[list[str]] = None,
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     issue_clause = "f.status IN ('FAILED', 'TIMEOUT', 'PENDING')"
     combined_where = f"{where_sql} AND {issue_clause}" if where_sql else f"WHERE {issue_clause}"
@@ -295,8 +309,7 @@ def get_root_causes(
         GROUP BY f.failure_reason
         ORDER BY issue_txns DESC
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=params)
+    return _query_records(sql, params)
 
 
 def get_sample_transactions(
@@ -307,7 +320,7 @@ def get_sample_transactions(
     bank_types: Optional[list[str]] = None,
     devices: Optional[list[str]] = None,
     limit: int = 50,
-) -> pd.DataFrame:
+) -> list[dict]:
     where_sql, params = _build_where_clause(months, regions, categories, banks, bank_types, devices)
     safe_limit = max(1, min(int(limit), 500))
     sql = f"""
@@ -332,11 +345,18 @@ def get_sample_transactions(
         ORDER BY d.full_date DESC, f.transaction_id ASC
         LIMIT ?
     """
-    with _connect() as conn:
-        return pd.read_sql_query(sql, conn, params=[*params, safe_limit])
+    return _query_records(sql, [*params, safe_limit])
 
 
-def get_data_quality_summary() -> pd.DataFrame:
+def get_data_quality_summary() -> list[dict]:
     if not QUALITY_LOG_PATH.exists():
-        return pd.DataFrame(columns=["issue", "rule_applied", "rows_affected", "table_name"])
-    return pd.read_csv(QUALITY_LOG_PATH)
+        return []
+    with QUALITY_LOG_PATH.open("r", encoding="utf-8", newline="") as f:
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        if "rows_affected" in row:
+            try:
+                row["rows_affected"] = int(row["rows_affected"])
+            except ValueError:
+                pass
+    return rows

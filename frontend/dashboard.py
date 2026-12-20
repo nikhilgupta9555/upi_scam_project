@@ -142,14 +142,14 @@ def main() -> None:
         qlog_df = pd.DataFrame(_fetch_json(api_url, "/api/data-quality"))
     else:
         kpis = svc.get_kpis(**kw)
-        monthly = svc.get_monthly_trend(**kw)
-        reg_df = svc.get_region_summary(**kw)
-        cat_df = svc.get_category_summary(**kw)
-        bank_df = svc.get_bank_summary(**kw)
-        dev_df = svc.get_device_summary(**kw)
-        reason_df = svc.get_root_causes(**kw)
-        sample_df = svc.get_sample_transactions(**kw, limit=50)
-        qlog_df = svc.get_data_quality_summary()
+        monthly = pd.DataFrame(svc.get_monthly_trend(**kw))
+        reg_df = pd.DataFrame(svc.get_region_summary(**kw))
+        cat_df = pd.DataFrame(svc.get_category_summary(**kw))
+        bank_df = pd.DataFrame(svc.get_bank_summary(**kw))
+        dev_df = pd.DataFrame(svc.get_device_summary(**kw))
+        reason_df = pd.DataFrame(svc.get_root_causes(**kw))
+        sample_df = pd.DataFrame(svc.get_sample_transactions(**kw, limit=50))
+        qlog_df = pd.DataFrame(svc.get_data_quality_summary())
 
     if kpis["total_transactions"] == 0:
         st.warning("No transactions match the selected filters. Please widen your filter selection.")
@@ -222,7 +222,7 @@ def main() -> None:
                         "fraud_rate_pct", "avg_response_time_ms",
                     ]
                 ],
-                use_container_width=True,
+                width="stretch",
                 hide_index=True,
             )
 
@@ -230,7 +230,7 @@ def main() -> None:
         if not reason_df.empty:
             rc_chart = reason_df.rename(columns={"issue_txns": "Issue Count"}).set_index("failure_reason")
             st.bar_chart(rc_chart[["Issue Count"]], color=["#1B365D"])
-            st.dataframe(reason_df, use_container_width=True, hide_index=True)
+            st.dataframe(reason_df, width="stretch", hide_index=True)
         else:
             st.info("No failure records in current selection.")
 
@@ -241,18 +241,18 @@ def main() -> None:
                 st.bar_chart(cat_df.set_index("category_name")[["total_value_inr"]], color=["#2E75B6"])
             with c_right:
                 st.bar_chart(cat_df.set_index("category_name")[["fraud_rate_pct"]], color=["#C0392B"])
-            st.dataframe(cat_df, use_container_width=True, hide_index=True)
+            st.dataframe(cat_df, width="stretch", hide_index=True)
 
     with t_devices:
         if not dev_df.empty:
-            st.dataframe(dev_df, use_container_width=True, hide_index=True)
+            st.dataframe(dev_df, width="stretch", hide_index=True)
 
     with t_txns:
         if not sample_df.empty:
-            st.dataframe(sample_df, use_container_width=True, hide_index=True)
+            st.dataframe(sample_df, width="stretch", hide_index=True)
 
     with t_dq:
-        st.dataframe(qlog_df, use_container_width=True, hide_index=True)
+        st.dataframe(qlog_df, width="stretch", hide_index=True)
 
     st.caption(
         "Data Source: Synthetic UPI & Digital Payment dataset (12,000 cleaned transactions, 16 Indian banks, 2025) "
