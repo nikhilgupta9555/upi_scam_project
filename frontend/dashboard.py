@@ -88,7 +88,7 @@ def main() -> None:
         index=0,
     )
     use_api = mode.startswith("FastAPI")
-    api_url = "http://127.0.0.1:8000"
+    api_url = "https://upi-scam-project-omega.vercel.app"
     if use_api:
         api_url = st.sidebar.text_input("FastAPI Base URL", value=api_url)
         try:

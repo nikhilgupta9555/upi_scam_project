@@ -266,5 +266,8 @@ Run `python tests/test_pipeline.py` to execute all 10 automated checks saved in 
 - [ ] Add Docker Compose to launch FastAPI + Streamlit with a single command.
 - [ ] Connect a live streaming simulator to monitor real-time bank downtime alerts.
 
-## 🔗 Demo Link
-*(Add your deployed Streamlit Community Cloud / API URL or screen-recording link here after pushing to GitHub.)*
+## 🔗 Live Demo Links
+- **Live Backend API (Vercel):** [https://upi-scam-project-omega.vercel.app](https://upi-scam-project-omega.vercel.app)
+- **Interactive Swagger Docs (`/docs`):** [https://upi-scam-project-omega.vercel.app/docs](https://upi-scam-project-omega.vercel.app/docs)
+- **Quick Live JSON:** [Health](https://upi-scam-project-omega.vercel.app/api/health) · [KPIs](https://upi-scam-project-omega.vercel.app/api/kpis) · [16 Banks](https://upi-scam-project-omega.vercel.app/api/banks)
+- **Frontend Dashboard (Streamlit):** *(Deploy `frontend/dashboard.py` on [Streamlit Community Cloud](https://share.streamlit.io/new) and paste the live `.streamlit.app` URL here.)*
