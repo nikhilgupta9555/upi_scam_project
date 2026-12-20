@@ -270,4 +270,4 @@ Run `python tests/test_pipeline.py` to execute all 10 automated checks saved in 
 - **Live Backend API (Vercel):** [https://upi-scam-project-omega.vercel.app](https://upi-scam-project-omega.vercel.app)
 - **Interactive Swagger Docs (`/docs`):** [https://upi-scam-project-omega.vercel.app/docs](https://upi-scam-project-omega.vercel.app/docs)
 - **Quick Live JSON:** [Health](https://upi-scam-project-omega.vercel.app/api/health) · [KPIs](https://upi-scam-project-omega.vercel.app/api/kpis) · [16 Banks](https://upi-scam-project-omega.vercel.app/api/banks)
-- **Frontend Dashboard (Streamlit):** *(Deploy `frontend/dashboard.py` on [Streamlit Community Cloud](https://share.streamlit.io/new) and paste the live `.streamlit.app` URL here.)*
+- **Frontend Dashboard (Streamlit):** [https://c5e93a59-6117-4b6d-921e-8c4af7d0fc55--8501.southcentralus.adcproxy.io](https://c5e93a59-6117-4b6d-921e-8c4af7d0fc55--8501.southcentralus.adcproxy.io)
