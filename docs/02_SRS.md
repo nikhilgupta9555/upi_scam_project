@@ -47,7 +47,7 @@ The system ingests raw UPI payment CSV logs into a Python ETL pipeline, outputs 
 | **FR6** | Execute 7 analytical SQL queries (`sql/queries.sql`) using `JOIN`, `GROUP BY`, `CASE`, and `LAG`, exporting each result as CSV in `reports/sql_results/`. | High |
 | **FR7** | Compute project KPIs into `reports/kpis.json` and save 4 annotated PNG charts (monthly trend, by region, by category, problem area) to `reports/charts/`. | High |
 | **FR8** | Provide a documented Jupyter notebook (`notebooks/Analysis.ipynb`) explaining every code cell with a preceding markdown cell and citing real numbers. | Medium |
-| **FR9** | Provide separated backend (`backend/analytics_service.py`, FastAPI `backend/api.py`) and Streamlit frontend (`frontend/dashboard.py`) with sidebar filters (incl. Bank Type & all 16 banks), 4 KPI tiles, 3 dynamic charts, and a data-source caption. | High |
+| **FR9** | Provide decoupled backend (`backend/analytics_service.py`, FastAPI `backend/api.py`) and HTTP-only Streamlit frontend (`frontend/dashboard.py`) with sidebar filters (incl. Bank Type & all 16 banks), 4 KPI tiles, 3 dynamic charts, and a data-source caption. | High |
 | **FR10** | Run automated tests (`tests/test_pipeline.py`) checking PK uniqueness, nulls, valid ranges, referential integrity, and Python-vs-SQL reconciliation; save `reports/test_results.csv`. | High |
 
 ---
@@ -79,5 +79,5 @@ The system ingests raw UPI payment CSV logs into a Python ETL pipeline, outputs 
 3. `data/upi_analytics.db` loads cleanly with `PRAGMA foreign_key_check` returning **0 violations**.
 4. All **7 SQL query CSVs** are generated under `reports/sql_results/`.
 5. All **4 PNG charts** exist in `reports/charts/` with titles, axis labels, legends, and readable values.
-6. `app/streamlit_app.py` compiles cleanly and updates KPIs and charts when sidebar filters change.
+6. `frontend/dashboard.py` compiles cleanly with zero imports from `backend/`, and updates KPIs and charts over HTTP when sidebar filters change.
 7. `tests/test_pipeline.py` outputs **10/10 PASS** and writes `reports/test_results.csv`.

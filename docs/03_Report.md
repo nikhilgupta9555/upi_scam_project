@@ -57,7 +57,7 @@ The warehouse uses a classic **star schema** centered on `fact_transactions` (gr
 
 The application follows a **separated Backend / Frontend architecture**:
 - **Backend (`backend/analytics_service.py` + `backend/api.py`)**: Parameterized SQLite queries and a FastAPI REST server exposing `/api/*` endpoints and Swagger docs (`/docs`).
-- **Frontend (`frontend/dashboard.py`)**: Clean Streamlit UI supporting either Direct Service mode or Live FastAPI REST mode, with `app/streamlit_app.py` retained as a compatibility wrapper.
+- **Frontend (`frontend/dashboard.py`)**: Standalone Streamlit UI with zero Python imports from `backend/` — communicates exclusively over HTTP with the FastAPI REST API (defaults to the live Vercel deployment or local `127.0.0.1:8000`).
 
 ---
 

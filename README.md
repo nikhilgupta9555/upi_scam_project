@@ -90,8 +90,7 @@ flowchart LR
     D --> E["7 SQL Queries\nsql/queries.sql"]
     D --> F["Backend Service\nbackend/analytics_service.py"]
     F --> G["FastAPI REST Server\nbackend/api.py"]
-    F --> H["Streamlit Frontend\nfrontend/dashboard.py"]
-    G -. "Optional REST Mode" .-> H
+    G -- "HTTP JSON REST API" --> H["Streamlit Frontend\nfrontend/dashboard.py"]
     C --> I["Charts & KPIs\nsrc/04_analysis_charts.py"]
     D --> J["Automated Tests\ntests/test_pipeline.py"]
 ```
@@ -105,23 +104,24 @@ flowchart LR
 pip install -r requirements.txt
 ```
 
-### 2. Launch the Dashboard
+### 2. Launch Frontend & Backend (Decoupled Architecture)
 
-**Option A — One-command Direct Mode** *(fastest)*:
+**Option A — Frontend only against the live Vercel Backend API** *(fastest)*:
 ```bash
+pip install -r frontend/requirements.txt
 streamlit run frontend/dashboard.py
 ```
 
-**Option B — Separated Backend API + Frontend UI**:
+**Option B — Run Both Locally (Two Terminals)**:
 ```bash
 # Terminal 1 — FastAPI Backend (Swagger docs at http://127.0.0.1:8000/docs)
+pip install -r backend/requirements.txt
 uvicorn backend.api:app --reload --port 8000
 
-# Terminal 2 — Streamlit Frontend (switch sidebar to "FastAPI REST API")
+# Terminal 2 — Streamlit Frontend (switch sidebar to "Local API (127.0.0.1:8000)")
+pip install -r frontend/requirements.txt
 streamlit run frontend/dashboard.py
 ```
-
-*(Legacy path `streamlit run app/streamlit_app.py` also works as a compatibility wrapper.)*
 
 ### 3. Rebuild the Full Data Pipeline from Scratch *(optional)*
 ```bash
@@ -194,12 +194,14 @@ python tests/test_pipeline.py    # Verify 10/10 integrity & SQL reconciliation c
 ```text
 Data_analyst/
 ├── backend/
-│   ├── analytics_service.py         # Parameterized SQLite query & KPI service
-│   └── api.py                       # FastAPI REST server (/api/* + /docs)
+│   ├── analytics_service.py         # Parameterized SQLite query & KPI service (stdlib only)
+│   ├── api.py                       # FastAPI REST server (/api/* + /docs)
+│   ├── requirements.txt             # Backend-only dependencies
+│   └── README.md                    # Backend run & Vercel deploy guide
 ├── frontend/
-│   └── dashboard.py                 # Streamlit UI (Direct Service or REST API mode)
-├── app/
-│   └── streamlit_app.py             # Compatibility wrapper -> frontend/dashboard.py
+│   ├── dashboard.py                 # Standalone Streamlit UI (HTTP REST only)
+│   ├── requirements.txt             # Frontend-only dependencies
+│   └── README.md                    # Frontend run & config guide
 ├── data/
 │   ├── raw/                         # Raw synthetic CSVs with injected issues
 │   ├── clean/                       # Cleaned star-schema CSVs (16 banks)
@@ -267,7 +269,7 @@ Run `python tests/test_pipeline.py` to execute all 10 automated checks saved in 
 - [ ] Connect a live streaming simulator to monitor real-time bank downtime alerts.
 
 ## 🔗 Live Demo Links
+- **Live Frontend Dashboard (Streamlit Cloud):** [https://upiscamproject-iriskdnwnhpbs5rcxtafxk.streamlit.app](https://upiscamproject-iriskdnwnhpbs5rcxtafxk.streamlit.app)
 - **Live Backend API (Vercel):** [https://upi-scam-project-omega.vercel.app](https://upi-scam-project-omega.vercel.app)
 - **Interactive Swagger Docs (`/docs`):** [https://upi-scam-project-omega.vercel.app/docs](https://upi-scam-project-omega.vercel.app/docs)
 - **Quick Live JSON:** [Health](https://upi-scam-project-omega.vercel.app/api/health) · [KPIs](https://upi-scam-project-omega.vercel.app/api/kpis) · [16 Banks](https://upi-scam-project-omega.vercel.app/api/banks)
-- **Frontend Dashboard (Streamlit):** [https://c5e93a59-6117-4b6d-921e-8c4af7d0fc55--8501.southcentralus.adcproxy.io](https://c5e93a59-6117-4b6d-921e-8c4af7d0fc55--8501.southcentralus.adcproxy.io)

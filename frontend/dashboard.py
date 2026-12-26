@@ -1,29 +1,25 @@
 """Streamlit Frontend Dashboard: UPI Payment Failures & Fraud Risk Analytics.
 
-Separated from backend data access:
-  - Direct Backend Mode (default): calls backend/analytics_service.py (zero extra setup)
-  - REST API Mode (optional):      calls FastAPI server at backend/api.py via HTTP
+Strictly decoupled from the backend:
+  - Contains ZERO Python imports from `backend/`.
+  - Communicates ONLY over HTTP with the FastAPI REST API (`backend/api.py`).
 
-Run frontend only (Direct Backend Mode):
+Run locally:
+    pip install -r frontend/requirements.txt
     streamlit run frontend/dashboard.py
 
-Or run both separated:
-    Terminal 1: uvicorn backend.api:app --reload --port 8000
-    Terminal 2: streamlit run frontend/dashboard.py
+Optional env var:
+    BACKEND_API_URL=http://127.0.0.1:8000
 """
 
-from pathlib import Path
-import sys
+import os
 from typing import Optional
 import pandas as pd
 import requests
 import streamlit as st
 
-BASE_DIR = Path(__file__).resolve().parent.parent
-if str(BASE_DIR) not in sys.path:
-    sys.path.insert(0, str(BASE_DIR))
-
-from backend import analytics_service as svc
+DEFAULT_DEPLOYED_API = "https://upi-scam-project-omega.vercel.app"
+DEFAULT_LOCAL_API = "http://127.0.0.1:8000"
 
 st.set_page_config(
     page_title="UPI Failures & Fraud Risk Analytics",
@@ -62,46 +58,58 @@ def _build_params(
     return params
 
 
-def _fetch_json(api_url: str, endpoint: str, params: Optional[dict] = None):
-    resp = requests.get(f"{api_url.rstrip('/')}{endpoint}", params=params or {}, timeout=10)
+@st.cache_data(ttl=60, show_spinner=False)
+def _fetch_json(api_url: str, endpoint: str, params_items: tuple[tuple[str, str], ...] = ()):
+    url = f"{api_url.rstrip('/')}{endpoint}"
+    resp = requests.get(url, params=dict(params_items), timeout=15)
     resp.raise_for_status()
     return resp.json()
 
 
-def load_filter_options(use_api: bool, api_url: str) -> dict[str, list[str]]:
-    if use_api:
-        return _fetch_json(api_url, "/api/filters")
-    return svc.get_filter_options()
+def fetch_endpoint(api_url: str, endpoint: str, params: Optional[dict[str, str]] = None):
+    items = tuple(sorted((params or {}).items()))
+    return _fetch_json(api_url, endpoint, items)
 
 
 def main() -> None:
     st.title("UPI & Digital Payment Failures & Fraud Risk Analytics")
     st.caption(
-        "Separated Frontend (Streamlit) + Backend (SQLite Analytics Service / FastAPI REST API) | 16 Indian UPI Banks"
+        "Decoupled Frontend (Streamlit) → HTTP REST API → Backend (FastAPI + SQLite) | 16 Indian UPI Banks"
     )
 
-    # Sidebar — Backend connection selector
-    st.sidebar.header("Backend Connection")
-    mode = st.sidebar.radio(
-        "Data Mode",
-        ["Direct Service (backend/analytics_service.py)", "FastAPI REST API (backend/api.py)"],
-        index=0,
+    # Sidebar — REST API endpoint selector (no direct Python import from backend/)
+    st.sidebar.header("Backend REST API")
+    env_url = os.getenv("BACKEND_API_URL", "").strip()
+    target = st.sidebar.radio(
+        "API Target",
+        ["Live API (Vercel)", "Local API (127.0.0.1:8000)", "Custom URL"],
+        index=2 if env_url and env_url not in (DEFAULT_DEPLOYED_API, DEFAULT_LOCAL_API) else (
+            1 if env_url == DEFAULT_LOCAL_API else 0
+        ),
     )
-    use_api = mode.startswith("FastAPI")
-    api_url = "https://upi-scam-project-omega.vercel.app"
-    if use_api:
-        api_url = st.sidebar.text_input("FastAPI Base URL", value=api_url)
-        try:
-            health = _fetch_json(api_url, "/api/health")
-            st.sidebar.success(f"Connected ({health.get('bank_count', 0)} banks)")
-        except Exception as exc:
-            st.error(
-                f"Could not connect to FastAPI backend at `{api_url}`. "
-                f"Start it with `uvicorn backend.api:app --reload --port 8000` or switch to Direct Service mode.\n\nDetails: {exc}"
-            )
-            return
 
-    options = load_filter_options(use_api, api_url)
+    if target == "Live API (Vercel)":
+        api_url = DEFAULT_DEPLOYED_API
+    elif target == "Local API (127.0.0.1:8000)":
+        api_url = DEFAULT_LOCAL_API
+    else:
+        api_url = st.sidebar.text_input(
+            "Custom FastAPI Base URL",
+            value=env_url or DEFAULT_DEPLOYED_API,
+        ).strip()
+
+    try:
+        health = fetch_endpoint(api_url, "/api/health")
+        st.sidebar.success(f"API Connected ({health.get('bank_count', 0)} banks)")
+        options = fetch_endpoint(api_url, "/api/filters")
+    except Exception as exc:
+        st.error(
+            f"Could not connect to FastAPI backend at `{api_url}`.\n\n"
+            f"- For local backend: run `uvicorn backend.api:app --reload --port 8000`\n"
+            f"- Or select **Live API (Vercel)** in the sidebar.\n\n"
+            f"Details: {exc}"
+        )
+        return
 
     # Sidebar — Analytical Filters
     st.sidebar.header("Filters")
@@ -110,7 +118,6 @@ def main() -> None:
     sel_categories = st.sidebar.multiselect("Merchant Category", options["categories"], default=options["categories"])
     sel_bank_types = st.sidebar.multiselect("Bank Type", options["bank_types"], default=options["bank_types"])
 
-    # Narrow selectable bank list based on bank_type when in Direct mode; show all 16 banks
     all_banks = options["banks"]
     sel_banks = st.sidebar.multiselect(
         f"Bank ({len(all_banks)} options)",
@@ -121,35 +128,20 @@ def main() -> None:
     sel_devices = st.sidebar.multiselect("Device Type", options["devices"], default=options["devices"])
 
     params = _build_params(sel_months, sel_regions, sel_categories, sel_banks, sel_bank_types, sel_devices)
-    kw = dict(
-        months=sel_months or None,
-        regions=sel_regions or None,
-        categories=sel_categories or None,
-        banks=sel_banks or None,
-        bank_types=sel_bank_types or None,
-        devices=sel_devices or None,
-    )
 
-    if use_api:
-        kpis = _fetch_json(api_url, "/api/kpis", params)
-        monthly = pd.DataFrame(_fetch_json(api_url, "/api/monthly-trend", params))
-        reg_df = pd.DataFrame(_fetch_json(api_url, "/api/regions", params))
-        cat_df = pd.DataFrame(_fetch_json(api_url, "/api/categories", params))
-        bank_df = pd.DataFrame(_fetch_json(api_url, "/api/banks", params))
-        dev_df = pd.DataFrame(_fetch_json(api_url, "/api/devices", params))
-        reason_df = pd.DataFrame(_fetch_json(api_url, "/api/root-causes", params))
-        sample_df = pd.DataFrame(_fetch_json(api_url, "/api/transactions", {**params, "limit": 50}))
-        qlog_df = pd.DataFrame(_fetch_json(api_url, "/api/data-quality"))
-    else:
-        kpis = svc.get_kpis(**kw)
-        monthly = pd.DataFrame(svc.get_monthly_trend(**kw))
-        reg_df = pd.DataFrame(svc.get_region_summary(**kw))
-        cat_df = pd.DataFrame(svc.get_category_summary(**kw))
-        bank_df = pd.DataFrame(svc.get_bank_summary(**kw))
-        dev_df = pd.DataFrame(svc.get_device_summary(**kw))
-        reason_df = pd.DataFrame(svc.get_root_causes(**kw))
-        sample_df = pd.DataFrame(svc.get_sample_transactions(**kw, limit=50))
-        qlog_df = pd.DataFrame(svc.get_data_quality_summary())
+    try:
+        kpis = fetch_endpoint(api_url, "/api/kpis", params)
+        monthly = pd.DataFrame(fetch_endpoint(api_url, "/api/monthly-trend", params))
+        reg_df = pd.DataFrame(fetch_endpoint(api_url, "/api/regions", params))
+        cat_df = pd.DataFrame(fetch_endpoint(api_url, "/api/categories", params))
+        bank_df = pd.DataFrame(fetch_endpoint(api_url, "/api/banks", params))
+        dev_df = pd.DataFrame(fetch_endpoint(api_url, "/api/devices", params))
+        reason_df = pd.DataFrame(fetch_endpoint(api_url, "/api/root-causes", params))
+        sample_df = pd.DataFrame(fetch_endpoint(api_url, "/api/transactions", {**params, "limit": "50"}))
+        qlog_df = pd.DataFrame(fetch_endpoint(api_url, "/api/data-quality"))
+    except Exception as exc:
+        st.error(f"Error fetching analytics data from `{api_url}`: {exc}")
+        return
 
     if kpis["total_transactions"] == 0:
         st.warning("No transactions match the selected filters. Please widen your filter selection.")
@@ -255,8 +247,8 @@ def main() -> None:
         st.dataframe(qlog_df, width="stretch", hide_index=True)
 
     st.caption(
-        "Data Source: Synthetic UPI & Digital Payment dataset (12,000 cleaned transactions, 16 Indian banks, 2025) "
-        "generated with fixed seed=42 via src/01_generate_data.py and served from data/upi_analytics.db."
+        f"Data Source: Synthetic UPI & Digital Payment dataset (12,000 cleaned transactions, 16 Indian banks, 2025) "
+        f"served via REST API (`{api_url}`)."
     )
 
 

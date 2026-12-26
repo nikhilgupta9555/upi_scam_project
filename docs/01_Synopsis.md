@@ -42,7 +42,7 @@ A **synthetic dataset** generated deterministically with fixed random seed (`see
 - Raw and cleaned CSV datasets (`data/raw/`, `data/clean/`) and SQLite DB (`data/upi_analytics.db`)
 - Star schema DDL (`sql/schema.sql`), ER diagram (`docs/ER_Diagram.md`), and 7 SQL queries (`sql/queries.sql`)
 - Data dictionary (`docs/Data_Dictionary.xlsx`), KPI JSON (`reports/kpis.json`), 4 PNG charts (`reports/charts/`), SQL outputs (`reports/sql_results/`), and quality log (`reports/data_quality_log.csv`)
-- Jupyter notebook (`notebooks/Analysis.ipynb`) and Streamlit dashboard (`app/streamlit_app.py`)
+- Jupyter notebook (`notebooks/Analysis.ipynb`) and decoupled Streamlit dashboard (`frontend/dashboard.py`) + FastAPI backend (`backend/api.py`)
 - Automated pipeline tests (`tests/test_pipeline.py`, `reports/test_results.csv`)
 - Synopsis, SRS, README, and final report
 
@@ -53,7 +53,7 @@ A **synthetic dataset** generated deterministically with fixed random seed (`see
 | Week 2 | Synthetic dataset design, raw data generation & data dictionary | `src/01_generate_data.py`, `data/raw/`, `docs/Data_Dictionary.xlsx` |
 | Week 3 | Data cleaning pipeline & audit logging | `src/02_clean_data.py`, `data/clean/`, `reports/data_quality_log.csv` |
 | Week 4 | Star schema modeling, SQLite load & 7 SQL queries | `sql/schema.sql`, `sql/queries.sql`, `data/upi_analytics.db` |
-| Week 5 | KPI computation, 4 PNG charts, notebook & Streamlit dashboard | `reports/charts/`, `notebooks/Analysis.ipynb`, `app/streamlit_app.py` |
+| Week 5 | KPI computation, 4 PNG charts, notebook & Streamlit dashboard | `reports/charts/`, `notebooks/Analysis.ipynb`, `frontend/dashboard.py` |
 | Week 6 | Automated testing, final report, README & viva preparation | `tests/test_pipeline.py`, `docs/03_Report.md`, `README.md` |
 
 ## 8. Expected Outcome
