@@ -106,7 +106,7 @@ pip install -r requirements.txt
 
 ### 2. Launch Frontend & Backend (Decoupled Architecture)
 
-**Option A — Frontend only against the live Vercel Backend API** *(fastest)*:
+**Option A — Frontend only against the live Render Backend API** *(fastest)*:
 ```bash
 pip install -r frontend/requirements.txt
 streamlit run frontend/dashboard.py
@@ -270,6 +270,6 @@ Run `python tests/test_pipeline.py` to execute all 10 automated checks saved in 
 
 ## 🔗 Live Demo Links
 - **Live Frontend Dashboard (Streamlit Cloud):** [https://upiscamproject-iriskdnwnhpbs5rcxtafxk.streamlit.app](https://upiscamproject-iriskdnwnhpbs5rcxtafxk.streamlit.app)
-- **Live Backend API (Vercel):** [https://upi-scam-project-omega.vercel.app](https://upi-scam-project-omega.vercel.app)
-- **Interactive Swagger Docs (`/docs`):** [https://upi-scam-project-omega.vercel.app/docs](https://upi-scam-project-omega.vercel.app/docs)
-- **Quick Live JSON:** [Health](https://upi-scam-project-omega.vercel.app/api/health) · [KPIs](https://upi-scam-project-omega.vercel.app/api/kpis) · [16 Banks](https://upi-scam-project-omega.vercel.app/api/banks)
+- **Live Backend API (Render):** [https://upi-scam-project-3.onrender.com](https://upi-scam-project-3.onrender.com)
+- **Interactive Swagger Docs (`/docs`):** [https://upi-scam-project-3.onrender.com/docs](https://upi-scam-project-3.onrender.com/docs)
+- **Quick Live JSON:** [Health](https://upi-scam-project-3.onrender.com/api/health) · [KPIs](https://upi-scam-project-3.onrender.com/api/kpis) · [16 Banks](https://upi-scam-project-3.onrender.com/api/banks)

@@ -8,4 +8,4 @@ pip install -r frontend/requirements.txt
 streamlit run frontend/dashboard.py
 ```
 
-By default, the dashboard connects to the live Vercel backend (`https://upi-scam-project-omega.vercel.app`). Switch to **Local API (`127.0.0.1:8000`)** or **Custom URL** in the sidebar, or set the `BACKEND_API_URL` environment variable.
+By default, the dashboard connects to the live Render backend (`https://upi-scam-project-3.onrender.com`). Switch to **Local API (`127.0.0.1:8000`)** or **Custom URL** in the sidebar, or set the `BACKEND_API_URL` environment variable.

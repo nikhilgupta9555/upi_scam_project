@@ -18,7 +18,7 @@ import pandas as pd
 import requests
 import streamlit as st
 
-DEFAULT_DEPLOYED_API = "https://upi-scam-project-omega.vercel.app"
+DEFAULT_DEPLOYED_API = "https://upi-scam-project-3.onrender.com"
 DEFAULT_LOCAL_API = "http://127.0.0.1:8000"
 
 st.set_page_config(
@@ -82,13 +82,13 @@ def main() -> None:
     env_url = os.getenv("BACKEND_API_URL", "").strip()
     target = st.sidebar.radio(
         "API Target",
-        ["Live API (Vercel)", "Local API (127.0.0.1:8000)", "Custom URL"],
+        ["Live API (Render)", "Local API (127.0.0.1:8000)", "Custom URL"],
         index=2 if env_url and env_url not in (DEFAULT_DEPLOYED_API, DEFAULT_LOCAL_API) else (
             1 if env_url == DEFAULT_LOCAL_API else 0
         ),
     )
 
-    if target == "Live API (Vercel)":
+    if target == "Live API (Render)":
         api_url = DEFAULT_DEPLOYED_API
     elif target == "Local API (127.0.0.1:8000)":
         api_url = DEFAULT_LOCAL_API
@@ -106,7 +106,7 @@ def main() -> None:
         st.error(
             f"Could not connect to FastAPI backend at `{api_url}`.\n\n"
             f"- For local backend: run `uvicorn backend.api:app --reload --port 8000`\n"
-            f"- Or select **Live API (Vercel)** in the sidebar.\n\n"
+            f"- Or select **Live API (Render)** in the sidebar.\n\n"
             f"Details: {exc}"
         )
         return
